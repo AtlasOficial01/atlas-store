@@ -859,6 +859,18 @@ function openSizeModal(productId) {
   pendingProduct = product;
   selectedSize = null;
 
+  // Meta Pixel — ViewContent event
+  if (typeof fbq === 'function') {
+    fbq('track', 'ViewContent', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      content_category: product.category,
+      currency: 'ARS',
+      value: product.price
+    });
+  }
+
   document.getElementById('sizeModalImg').src = product.image;
   document.getElementById('sizeModalImg').alt = product.name;
   document.getElementById('sizeModalTitle').textContent = product.name;
@@ -953,6 +965,18 @@ function addToCart(product, size) {
   updateCartUI();
   openCart();
   showToast(`${product.name} (${size}) agregado al carrito`, 'success');
+
+  // Meta Pixel — AddToCart event
+  if (typeof fbq === 'function') {
+    fbq('track', 'AddToCart', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      content_category: product.category,
+      currency: 'ARS',
+      value: product.price
+    });
+  }
 }
 
 function removeFromCart(key) {
@@ -1064,6 +1088,17 @@ function handleCheckout() {
   }).join('%0A%0A');
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  // Meta Pixel — InitiateCheckout event
+  if (typeof fbq === 'function') {
+    fbq('track', 'InitiateCheckout', {
+      content_ids: cart.map(i => i.id),
+      contents: cart.map(i => ({ id: i.id, quantity: i.qty })),
+      num_items: cart.reduce((sum, i) => sum + i.qty, 0),
+      currency: 'ARS',
+      value: total
+    });
+  }
 
   const msg =
     `Hola Atlas! 👋 Quiero hacer un pedido:%0A%0A` +
